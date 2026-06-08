@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Electronics Customer Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/app.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Dashboard page is rendered by PageController.dashboard().
+         Most data is loaded later by /static/js/app.js using API calls. -->
+    <nav class="navbar app-nav">
+        <div class="container-fluid">
+            <div class="brand-lockup">
+                <span class="brand-mark small-mark">ES</span>
+                <div>
+                    <span class="navbar-brand">Electronics CMS</span>
+                    <span class="nav-subtitle">Customer management, service tracking and automation</span>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <span id="currentUser" class="current-user"></span>
+                <button class="btn btn-soft btn-sm" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid app-shell">
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">Customer Management System</p>
+                <h1>Customer service command center</h1>
+            </div>
+            <div class="status-strip">
+                <span class="status-dot"></span>
+                <span>Email, WhatsApp and SMS automation ready</span>
+            </div>
+        </section>
+
+        <section class="menu-tabs" id="menuTabs">
+            <button class="menu-tab active" data-target-menu="DASHBOARD" type="button">Dashboard</button>
+            <button class="menu-tab" data-target-menu="TICKETS" type="button">Raise Ticket</button>
+            <button class="menu-tab" data-target-menu="CLOSE_TICKET" type="button">Close Ticket</button>
+            <button class="menu-tab" data-target-menu="USER_MANAGEMENT" type="button">Administration</button>
+            <button class="menu-tab" data-target-menu="REPORTS" type="button">Reports</button>
+            <button class="menu-tab" data-target-menu="PRODUCT_UPLOAD" type="button">Sales Products</button>
+            <button class="menu-tab" data-target-menu="CUSTOMERS" type="button">Customers</button>
+            <button class="menu-tab" data-target-menu="ADD_TECHNICIANS" type="button">Add Technicians</button>
+        </section>
+
+        <section class="menu-section" data-menu-section="DASHBOARD">
+            <section class="flow-panel">
+                <div class="flow-step"><strong>1</strong><span>Customer profile captured</span></div>
+                <div class="flow-line"></div>
+                <div class="flow-step"><strong>2</strong><span>Warranty or maintenance check</span></div>
+                <div class="flow-line"></div>
+                <div class="flow-step"><strong>3</strong><span>Auto notify customer/company</span></div>
+                <div class="flow-line"></div>
+                <div class="flow-step"><strong>4</strong><span>Track and close by OTP</span></div>
+            </section>
+
+        <section class="stats-grid" id="statsGrid"></section>
+        <section class="panel dashboard-chart-panel">
+            <div class="panel-header">
+                <div>
+                    <p class="eyebrow">Ticket Tracking</p>
+                    <h2>Dashboard status pie chart</h2>
+                </div>
+            </div>
+            <div class="chart-panel" id="dashboardPieChart"></div>
+        </section>
+
+        </section>
+
+        <section class="menu-section" data-menu-section="CUSTOMERS">
+            <div class="workspace-grid customer-workspace">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <p class="eyebrow">Customer Profile</p>
+                            <h2 id="customerFormTitle">Add customer</h2>
+                        </div>
+                        <button class="btn btn-soft btn-sm" id="resetCustomerBtn" type="button">New</button>
+                    </div>
+                    <form id="customerForm" class="row g-3">
+                        <input type="hidden" id="cmsCustomerId">
+                        <div class="col-md-4">
+                            <label class="form-label">Customer Name</label>
+                            <input class="form-control" id="cmsCustomerName" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Mobile Number</label>
+                            <input class="form-control" id="cmsCustomerPhone" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" id="cmsCustomerEmail" type="email">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Alternate Phone</label>
+                            <input class="form-control" id="cmsAlternatePhone">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Customer Type</label>
+                            <select class="form-select" id="cmsCustomerType">
+                                <option>Retail</option>
+                                <option>Business</option>
+                                <option>AMC</option>
+                                <option>Warranty</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="cmsCustomerStatus">
+                                <option>Active</option>
+                                <option>Follow-up</option>
+                                <option>Inactive</option>
+                                <option>Escalated</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Source</label>
+                            <select class="form-select" id="cmsCustomerSource">
+                                <option>Manual Entry</option>
+                                <option>Service Ticket</option>
+                                <option>Sales Upload</option>
+                                <option>Referral</option>
+                                <option>Walk-in</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Latest Product</label>
+                            <input class="form-control" id="cmsLatestProductName">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Serial Number</label>
+                            <input class="form-control" id="cmsLatestProductSerialNumber">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Address</label>
+                            <input class="form-control" id="cmsAddressLine">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">City</label>
+                            <input class="form-control" id="cmsCity">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Pincode</label>
+                            <input class="form-control" id="cmsPincode">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="cmsNotes" rows="3"></textarea>
+                        </div>
+                        <div class="col-12 action-row">
+                            <button class="btn btn-primary px-4" type="submit">Save Customer</button>
+                        </div>
+                    </form>
+                </div>
+                <aside class="panel">
+                    <p class="eyebrow">Customer Search</p>
+                    <h2>Find profile</h2>
+                    <form id="customerSearchForm" class="vstack gap-3">
+                        <input class="form-control" id="customerSearchName" placeholder="Search by customer name"
+                            autocomplete="off">
+                        <input class="form-control" id="customerSearchMobile" placeholder="Search by mobile number"
+                            inputmode="tel" autocomplete="off">
+                        <button class="btn btn-soft-primary" type="submit">Search</button>
+                    </form>
+                    <div class="small text-secondary mt-3">Customer records are also created automatically when service
+                        tickets are raised.</div>
+                </aside>
+            </div>
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Customer Master</p>
+                        <h2>Customer profiles</h2>
+                    </div>
+                </div>
+                <div class="customer-list" id="customerList"></div>
+                <div class="pagination-row" id="customerPagination"></div>
+            </section>
+        </section>
+
+        <section class="menu-section" data-menu-section="ADD_TECHNICIANS">
+            <div class="workspace-grid customer-workspace">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <p class="eyebrow">Technician Master</p>
+                            <h2 id="technicianFormTitle">Add technician</h2>
+                        </div>
+                        <button class="btn btn-soft btn-sm" id="resetTechnicianBtn" type="button">New</button>
+                    </div>
+                    <form id="technicianForm" class="row g-3">
+                        <input type="hidden" id="technicianId">
+                        <input type="hidden" id="technicianUsername">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name <span class="required-star">*</span></label>
+                            <input class="form-control" id="technicianFullName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mobile Number <span class="required-star">*</span></label>
+                            <input class="form-control" id="technicianMobileNumber" inputmode="tel" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" id="technicianEmail" type="email">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Skill Category <span class="required-star">*</span></label>
+                            <select class="form-select" id="technicianSkillCategory" required>
+                                <option value="">Select skill</option>
+                                <option>AC</option>
+                                <option>TV</option>
+                                <option>Refrigerator</option>
+                                <option>Washing Machine</option>
+                                <option>Fan</option>
+                                <option>General Electronics</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Experience Years</label>
+                            <input class="form-control" id="technicianExperienceYears" type="number" min="0" max="60">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ID Proof Type</label>
+                            <select class="form-select" id="technicianIdProofType">
+                                <option value="">Select ID proof</option>
+                                <option>Aadhaar</option>
+                                <option>PAN</option>
+                                <option>Driving License</option>
+                                <option>Voter ID</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ID Proof Number</label>
+                            <input class="form-control" id="technicianIdProofNumber">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Joining Date</label>
+                            <input class="form-control" id="technicianJoiningDate" type="date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Availability Status</label>
+                            <select class="form-select" id="technicianAvailabilityStatus">
+                                <option>Available</option>
+                                <option>Busy</option>
+                                <option>On Leave</option>
+                                <option>Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Address</label>
+                            <input class="form-control" id="technicianAddress">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">City</label>
+                            <input class="form-control" id="technicianCity">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Pincode</label>
+                            <input class="form-control" id="technicianPincode">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="technicianNotesMaster" rows="3"></textarea>
+                        </div>
+                        <div class="col-12 action-row">
+                            <button class="btn btn-primary px-4" type="submit">Save Technician</button>
+                        </div>
+                    </form>
+                </div>
+                <aside class="panel">
+                    <p class="eyebrow">Technician Search</p>
+                    <h2>Find technician</h2>
+                    <form id="technicianSearchForm" class="vstack gap-3">
+                        <input class="form-control" id="technicianSearchText"
+                            placeholder="Search by name, mobile, email, city, skill or ID proof" autocomplete="off">
+                        <button class="btn btn-soft-primary" type="submit">Search</button>
+                    </form>
+                    <div class="small text-secondary mt-3">Technicians saved here are used in ticket assignment dropdowns.</div>
+                </aside>
+            </div>
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Technician Master</p>
+                        <h2>Technician profiles</h2>
+                    </div>
+                </div>
+                <div class="customer-list" id="technicianList"></div>
+                <div class="pagination-row" id="technicianPagination"></div>
+            </section>
+        </section>
+
+        <section class="menu-section" data-menu-section="TICKETS">
+            <!-- Ticket form section: admin/employee create service, warranty, or maintenance tickets here. -->
+            <div class="panel" id="ticketPanel">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Complaint Entry</p>
+                        <h2 id="ticketFormTitle">Raise service ticket</h2>
+                    </div>
+                    <button class="btn btn-soft btn-sm" id="resetTicketBtn">New</button>
+                </div>
+                <form id="ticketForm" class="row g-3">
+                    <input type="hidden" id="ticketId">
+                    <div class="col-md-4">
+                        <label class="form-label">Customer Name</label>
+                        <input class="form-control" id="customerName" list="customerNameSuggestions" autocomplete="off"
+                            required>
+                        <datalist id="customerNameSuggestions"></datalist>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Mobile Number</label>
+                        <input class="form-control" id="customerPhone" list="customerPhoneSuggestions" inputmode="tel"
+                            autocomplete="off" required>
+                        <datalist id="customerPhoneSuggestions"></datalist>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" id="customerEmail" type="email">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Service Address</label>
+                        <input class="form-control" id="customerAddress" placeholder="Customer service location">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Product</label>
+                        <input class="form-control" id="productName" list="productNameSuggestions"
+                            placeholder="TV, AC, fridge, washing machine" autocomplete="off" required>
+                        <datalist id="productNameSuggestions"></datalist>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Serial Number</label>
+                        <input class="form-control" id="productSerialNumber">
+                    </div>
+                    <div class="col-md-4 d-none">
+                        <label class="form-label">Service Category</label>
+                        <select class="form-select" id="serviceCategory" required>
+                            <option value="SERVICE">Service</option>
+                            <option value="WARRANTY">Warranty</option>
+                            <option value="MAINTENANCE">Maintenance</option>
+                        </select>
+                    </div>
+                    <div class="col-12 d-none" id="warrantyFields">
+                        <div class="automation-box">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Warranty Company</label>
+                                    <input class="form-control" id="warrantyCompanyName"
+                                        placeholder="Brand / warranty partner">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Warranty Company Email</label>
+                                    <input class="form-control" id="warrantyCompanyEmail" type="email"
+                                        placeholder="claims@example.com">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Claim Number</label>
+                                    <input class="form-control" id="warrantyClaimNumber">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Warranty Valid Until</label>
+                                    <input class="form-control" id="warrantyValidUntil" type="date">
+                                </div>
+                            </div>
+                            <span class="automation-note">Warranty tickets notify the customer and warranty company
+                                automatically.</span>
+                        </div>
+                    </div>
+                    <div class="col-12 d-none" id="maintenanceFields">
+                        <div class="automation-box">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Maintenance Plan</label>
+                                    <input class="form-control" id="maintenancePlanName"
+                                        placeholder="AMC / preventive maintenance plan">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Maintenance Due Date</label>
+                                    <input class="form-control" id="maintenanceDueDate" type="date">
+                                </div>
+                            </div>
+                            <span class="automation-note">Maintenance tickets stay tracked until technician closure with
+                                customer OTP.</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Issue Type</label>
+                        <select class="form-select" id="issueType" required>
+                            <option>Power</option>
+                            <option>Cooling</option>
+                            <option>Display</option>
+                            <option>Sound</option>
+                            <option>Installation</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" id="priority" required>
+                            <option>Medium</option>
+                            <option>High</option>
+                            <option>Low</option>
+                            <option>Emergency</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-none">
+                        <label class="form-label">Technician</label>
+                        <select class="form-select" id="assignedTechnicianId">
+                            <option value="">Assign later</option>
+                        </select>
+                    </div>
+                    <input id="expectedVisitDate" type="hidden">
+                    <div class="col-12">
+                        <label class="form-label">Complaint Details</label>
+                        <textarea class="form-control" id="complaintDetails" rows="3" required></textarea>
+                    </div>
+                    <div class="col-12 d-none" id="editRemarksBox">
+                        <label class="form-label">Edit Remarks</label>
+                        <textarea class="form-control" id="editRemarks" rows="3"
+                            placeholder="Mandatory: explain why this ticket is being modified"></textarea>
+                        <div class="text-secondary small">Old ticket data will be saved in edit history with your user name.</div>
+                    </div>
+                    <div class="col-12 action-row">
+                        <button class="btn btn-primary px-4" type="submit">Save Ticket</button>
+                        <span class="automation-note">Customer and technician notifications are marked
+                            automatically.</span>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="menu-section" data-menu-section="USER_MANAGEMENT">
+            <div class="panel admin-panel" id="adminPanel">
+                <!-- Admin-only section. app.js hides this panel for non-admin users. -->
+                <p class="eyebrow">Admin</p>
+                <h2>User administration</h2>
+                <div class="report-subtabs">
+                    <button class="report-tab active" data-user-target="CREATE_USER" type="button">Create User</button>
+                    <button class="report-tab" data-user-target="MODIFY_ACCESS" type="button">Modify Menu
+                        Access</button>
+                    <button class="report-tab" data-user-target="USER_STATUS" type="button">Make User Inactive</button>
+                    <button class="report-tab" data-user-target="USERS_REPORT" type="button">Users Report</button>
+                    <button class="report-tab" data-user-target="ROLE_MASTER" type="button">Role Master</button>
+                    <button class="report-tab" data-user-target="ADMIN_ROLES" type="button">Admin Roles</button>
+                </div>
+                <section class="user-section" data-user-section="CREATE_USER">
+                    <form id="userForm" class="vstack gap-3">
+                        <input class="form-control" id="newFullName" placeholder="Full name" required>
+                        <input class="form-control" id="newUsername" placeholder="Username" required>
+                        <input class="form-control" id="newEmail" type="email" placeholder="Email address" required>
+                        <input class="form-control" id="newMobileNumber" inputmode="tel" placeholder="Mobile number">
+                        <div class="security-note">
+                            <strong>Temporary password is generated automatically</strong>
+                            <span>The new user must change it at first login.</span>
+                        </div>
+                        <select class="form-select" id="newRole">
+                            <option value="EMPLOYEE">Employee</option>
+                            <option value="TECHNICIAN">Technician</option>
+                            <option value="ADMIN">Admin</option>
+                        </select>
+                        <div class="menu-access-box">
+                            <span class="mini-label">Menu access</span>
+                            <label><input type="checkbox" class="menuAccessInput" value="DASHBOARD" checked>
+                                Dashboard</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="CUSTOMERS" checked>
+                                Customers</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="ADD_TECHNICIANS" checked>
+                                Add Technicians</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="TICKETS" checked> Raise
+                                Service</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="CLOSE_TICKET" checked> Close
+                                Ticket</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="USER_MANAGEMENT" checked>
+                                Administration</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="REPORTS" checked> Reports
+                                Menu</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="REPORT_ALL_TICKETS" checked>
+                                All Tickets Report</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="REPORT_CATEGORY" checked>
+                                Category Wise Report</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="PRODUCT_UPLOAD" checked> Sales
+                                Products</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="ROLE_MASTER" checked> Role
+                                Master</label>
+                            <label><input type="checkbox" class="menuAccessInput" value="EDIT_HISTORY" checked> Edit
+                                History</label>
+                        </div>
+                        <button class="btn btn-primary" type="submit">Create User</button>
+                    </form>
+                </section>
+                <section class="user-section d-none" data-user-section="MODIFY_ACCESS">
+                    <form class="search-grid mb-3" id="accessUserSearchForm">
+                        <input class="form-control" id="accessUsernameSearch" list="accessUsernameSuggestions"
+                            placeholder="Enter username to modify access" autocomplete="off" required>
+                        <datalist id="accessUsernameSuggestions"></datalist>
+                        <button class="btn btn-soft-primary" type="submit">Show User</button>
+                    </form>
+                    <div class="user-list" id="accessUserList"></div>
+                </section>
+                <section class="user-section d-none" data-user-section="USER_STATUS">
+                    <form class="search-grid mb-3" id="statusUserSearchForm">
+                        <input class="form-control" id="statusUsernameSearch" list="statusUsernameSuggestions"
+                            placeholder="Enter username to activate or inactive" autocomplete="off" required>
+                        <datalist id="statusUsernameSuggestions"></datalist>
+                        <button class="btn btn-soft-primary" type="submit">Show User</button>
+                    </form>
+                    <div class="user-list" id="statusUserList"></div>
+                </section>
+                <section class="user-section d-none" data-user-section="USERS_REPORT">
+                    <div class="report-table-wrap">
+                        <table class="table report-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Password</th>
+                                    <th>Menus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersReportBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-row" id="usersReportPagination"></div>
+                </section>
+                <section class="user-section d-none" id="roleMasterPanel" data-user-section="ROLE_MASTER">
+                    <div class="panel-header">
+                        <div>
+                            <p class="eyebrow">Role Master</p>
+                            <h2>Roles and default menu privileges</h2>
+                        </div>
+                    </div>
+                    <div class="role-grid" id="roleMasterList"></div>
+                </section>
+                <section class="user-section d-none" data-user-section="ADMIN_ROLES">
+                    <form id="roleTemplateForm" class="vstack gap-3 mb-3">
+                        <input class="form-control" id="roleTemplateName" placeholder="New role name" required>
+                        <select class="form-select" id="roleTemplateBaseRole">
+                            <option value="EMPLOYEE">Employee base access</option>
+                            <option value="TECHNICIAN">Technician base access</option>
+                            <option value="ADMIN">Admin base access</option>
+                        </select>
+                        <textarea class="form-control" id="roleTemplateDescription" rows="2"
+                            placeholder="Role description"></textarea>
+                        <div class="menu-access-box">
+                            <span class="mini-label">Role menu access</span>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="DASHBOARD" checked>
+                                Dashboard</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="CUSTOMERS" checked>
+                                Customers</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="ADD_TECHNICIANS">
+                                Add Technicians</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="TICKETS" checked>
+                                Raise Service</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="CLOSE_TICKET" checked>
+                                Close Ticket</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="USER_MANAGEMENT">
+                                Administration</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="REPORTS" checked>
+                                Reports Menu</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="REPORT_ALL_TICKETS"
+                                    checked> All Tickets Report</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="REPORT_CATEGORY"
+                                    checked> Category Wise Report</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="PRODUCT_UPLOAD"
+                                    checked> Sales Products</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="ROLE_MASTER"> Role
+                                Master</label>
+                            <label><input type="checkbox" class="roleTemplateAccessInput" value="EDIT_HISTORY"> Edit
+                                History</label>
+                        </div>
+                        <button class="btn btn-primary" type="submit">Create Role</button>
+                    </form>
+                    <div class="role-grid" id="adminRoleTemplateList"></div>
+                </section>
+            </div>
+        </section>
+
+        <section class="panel menu-section" id="productPanel" data-menu-section="PRODUCT_UPLOAD">
+            <!-- Sales CSV upload section. app.js hides this for technicians. -->
+            <div class="panel-header table-tools">
+                <div>
+                    <p class="eyebrow">Sales Product Data</p>
+                    <h2>Maintenance product register</h2>
+                </div>
+                <form id="productUploadForm" class="upload-grid">
+                    <input class="form-control" id="productCsv" name="file" type="file" accept=".csv" required>
+                    <button class="btn btn-soft-primary" type="submit">Upload CSV</button>
+                </form>
+            </div>
+            <div class="csv-helper">
+                CSV columns: customerName, customerPhone, customerEmail, productName, serial, purchaseDate,
+                warrantyUntil, maintenanceDue, reference
+            </div>
+            <div class="product-list" id="productList"></div>
+        </section>
+
+        <section class="panel menu-section" data-menu-section="TRACKING">
+            <!-- Ticket list section. app.js fills this area with ticket cards from /api/tickets. -->
+            <div class="panel-header table-tools">
+                <div>
+                    <p class="eyebrow" id="trackingEyebrow">Close Ticket</p>
+                    <h2 id="trackingTitle">Close ticket queue</h2>
+                </div>
+                <form id="searchForm" class="search-grid">
+                    <input class="form-control" id="searchText" placeholder="Customer, phone, product">
+                    <select class="form-select" id="searchStatus">
+                        <option value="">All statuses</option>
+                        <option value="NEW">New</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="REOPENED">Reopened</option>
+                        <option value="ASSIGNED">Assigned</option>
+                        <option value="IN_PROGRESS">In progress</option>
+                        <option value="WORKAROUND">Workaround</option>
+                        <option value="VISIT_LOGGED">Visit logged</option>
+                        <option value="CLOSED">Closed</option>
+                        <option value="RESOLVED">Resolved</option>
+                    </select>
+                    <button class="btn btn-soft-primary" type="submit">Search</button>
+                </form>
+            </div>
+            <div class="ticket-list compact-ticket-list" id="ticketList"></div>
+            <div class="pagination-row" id="ticketListPagination"></div>
+        </section>
+
+        <section class="panel menu-section" data-menu-section="REPORTS">
+            <div class="panel-header">
+                <div>
+                    <p class="eyebrow">Reports</p>
+                    <h2>Reports center</h2>
+                </div>
+            </div>
+            <div class="report-subtabs">
+                <button class="report-tab active" data-report-target="REPORT_ALL_TICKETS" type="button">All Tickets
+                    Report</button>
+                <button class="report-tab" data-report-target="REPORT_CATEGORY" type="button">Category Wise
+                    Report</button>
+            </div>
+            <div class="report-summary" id="reportSummary"></div>
+            <section class="report-section" data-report-section="REPORT_ALL_TICKETS">
+                <div class="panel-header table-tools">
+                    <div>
+                        <p class="eyebrow">All Tickets Report</p>
+                        <h2>From date to to date wise tickets</h2>
+                    </div>
+                    <form id="allTicketReportForm" class="report-filter-grid">
+                        <input class="form-control" id="allReportFromDate" type="date">
+                        <input class="form-control" id="allReportToDate" type="date">
+                        <button class="btn btn-soft-primary" type="submit">View Report</button>
+                    </form>
+                </div>
+                <div class="report-table-wrap">
+                    <table class="table report-table">
+                        <thead>
+                            <tr>
+                                <th>Service No</th>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Status</th>
+                                <th>Raised By</th>
+                                <th>Technician</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allTicketReportBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination-row" id="allTicketReportPagination"></div>
+            </section>
+
+            <section class="report-section d-none" data-report-section="REPORT_CATEGORY">
+                <div class="panel-header table-tools">
+                    <div>
+                        <p class="eyebrow">Category Wise Report</p>
+                        <h2>Ticket type and date wise reports</h2>
+                    </div>
+                    <form id="ticketReportForm" class="report-filter-grid">
+                        <select class="form-select" id="reportServiceCategory">
+                            <option value="">All categories</option>
+                            <option value="SERVICE">Service</option>
+                            <option value="WARRANTY">Warranty</option>
+                            <option value="MAINTENANCE">Maintenance</option>
+                        </select>
+                        <input class="form-control" id="reportFromDate" type="date">
+                        <input class="form-control" id="reportToDate" type="date">
+                        <button class="btn btn-soft-primary" type="submit">View Report</button>
+                    </form>
+                </div>
+                <div class="report-table-wrap">
+                    <table class="table report-table">
+                        <thead>
+                            <tr>
+                                <th>Service No</th>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Status</th>
+                                <th>Raised By</th>
+                                <th>Technician</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ticketReportBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination-row" id="ticketReportPagination"></div>
+            </section>
+        </section>
+
+        <section class="panel menu-section" data-menu-section="GRAPHICAL_REPORTS">
+            <div class="panel-header">
+                <div>
+                    <p class="eyebrow">Graphical Reports</p>
+                    <h2>Status performance chart</h2>
+                </div>
+            </div>
+            <div class="chart-panel" id="statusChart"></div>
+        </section>
+    </main>
+
+    <div class="modal fade" id="closeModal" tabindex="-1" aria-hidden="true">
+        <!-- Technician enters the customer OTP here. Backend validates OTP before closing ticket. -->
+        <div class="modal-dialog">
+            <form class="modal-content" id="closeForm">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5">Resolve service ticket</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body vstack gap-3">
+                    <input type="hidden" id="closeTicketId">
+                    <input class="form-control" id="closureOtp" inputmode="numeric" maxlength="6"
+                        placeholder="Customer resolve OTP" required>
+                    <textarea class="form-control" id="technicianNotes" rows="3"
+                        placeholder="Work/admin remarks, parts changed, action taken" required></textarea>
+                    <textarea class="form-control" id="closureSummary" rows="3"
+                        placeholder="Customer confirmation and final resolution remarks" required></textarea>
+                    <div class="text-secondary small">Ask the customer for the OTP they received by email, WhatsApp or
+                        SMS after completing the service.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Resolve Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="reopenModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="reopenForm">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5">Reopen resolved ticket</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body vstack gap-3">
+                    <input type="hidden" id="reopenTicketId">
+                    <textarea class="form-control" id="reopenReason" rows="3"
+                        placeholder="Reason for reopening. Example: same issue came again after 2 days" required></textarea>
+                    <select class="form-select" id="reopenTechnicianId">
+                        <option value="">Assign later</option>
+                    </select>
+                    <input class="form-control" id="reopenNextExpectedVisitDate" type="date">
+                    <div class="text-secondary small">Reopening creates a new OTP and starts the service process again.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Reopen Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="followUpModal" tabindex="-1" aria-hidden="true">
+        <!-- Employee/admin records technician follow-up here when expected visit is missed. -->
+        <div class="modal-dialog modal-lg">
+            <form class="modal-content" id="followUpForm">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5">Record technician visit log</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body vstack gap-3">
+                    <input type="hidden" id="followUpTicketId">
+                    <div class="followup-context" id="followUpContext"></div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Visit Result</label>
+                            <select class="form-select" id="visitResult" required>
+                                <option value="VISITED_NOT_RESOLVED">Visited - issue not resolved</option>
+                                <option value="NOT_VISITED">Technician not visited</option>
+                                <option value="CUSTOMER_RESCHEDULED">Customer rescheduled</option>
+                                <option value="NEED_NEW_TECHNICIAN">Need new technician</option>
+                                <option value="VISITED_RESOLVED">Visited - issue resolved</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Change Technician</label>
+                            <select class="form-select" id="followUpTechnicianId">
+                                <option value="">Keep same technician</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Next Expected Visit</label>
+                            <input class="form-control" id="followUpNextVisitDate" type="date">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Technician Update</label>
+                            <textarea class="form-control" id="simpleVisitUpdate" rows="4"
+                                placeholder="Write the complete update here. Example: Technician visited, fan motor damaged, spare part required, next visit on Friday."
+                                required></textarea>
+                            <div class="text-secondary small mt-1">One update is enough. It will be saved in the full visit history.</div>
+                        </div>
+                    </div>
+                    <div class="followup-history" id="followUpHistory"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Visit Log</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ticketDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5">Ticket details</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="ticketDetailsModalBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="statusUpdateModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="statusUpdateForm">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5">Update ticket action</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body vstack gap-3">
+                    <input type="hidden" id="statusUpdateTicketId">
+                    <div class="followup-context" id="statusUpdateContext"></div>
+                    <button class="btn btn-soft-primary justify-content-between" type="button"
+                        id="statusUpdateCategoryButton" onclick="openCategoryFromStatusUpdate()">
+                        <span>Change Service Category</span>
+                        <span id="statusUpdateCategoryArrow" aria-hidden="true">&gt;</span>
+                    </button>
+                    <div class="border rounded-3 p-3 d-none" id="statusCategoryPanel">
+                        <div class="small text-secondary mb-2">Service category update</div>
+                        <select class="form-select mb-2" id="statusCategoryServiceCategory">
+                            <option value="SERVICE">Service</option>
+                            <option value="WARRANTY">Warranty</option>
+                            <option value="MAINTENANCE">Maintenance</option>
+                        </select>
+                        <select class="form-select mb-2" id="statusCategoryTechnicianId">
+                            <option value="">Assign technician after category check</option>
+                        </select>
+                        <input class="form-control mb-2" id="statusCategoryExpectedVisitDate" type="date">
+                        <input class="form-control mb-2 d-none" id="statusCategoryWarrantyClaimNumber"
+                            placeholder="Warranty claim number">
+                        <textarea class="form-control" id="statusCategoryRemarks" rows="2"
+                            placeholder="Category change remarks"></textarea>
+                    </div>
+                    <select class="form-select" id="statusUpdateStatus" required>
+                        <option value="PENDING">Pending</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="WORKAROUND">Workaround</option>
+                        <option value="REOPENED">Reopen</option>
+                        <option value="CLOSED" data-admin-only="true">Closed</option>
+                        <option value="RESOLVED">Resolved</option>
+                    </select>
+                    <input class="form-control d-none" id="statusUpdateOtp" placeholder="Customer OTP"
+                        inputmode="numeric" maxlength="6">
+                    <textarea class="form-control" id="statusUpdateRemarks" rows="3"
+                        placeholder="Remarks are mandatory for every update" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="categoryForm">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5">Change service category</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body vstack gap-3">
+                    <input type="hidden" id="categoryTicketId">
+                    <select class="form-select" id="categoryServiceCategory" required>
+                        <option value="SERVICE">Service</option>
+                        <option value="WARRANTY">Warranty</option>
+                        <option value="MAINTENANCE">Maintenance</option>
+                    </select>
+                    <select class="form-select" id="categoryTechnicianId">
+                        <option value="">Assign technician after category check</option>
+                    </select>
+                    <input class="form-control" id="categoryExpectedVisitDate" type="date">
+                    <input class="form-control d-none" id="categoryWarrantyClaimNumber"
+                        placeholder="Warranty claim number">
+                    <textarea class="form-control" id="categoryRemarks" rows="3"
+                        placeholder="Remarks / reason for category check" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
